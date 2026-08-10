@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divide Blitz — Game Hitung Cepat Pembagian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1D2B17;
+    --navy-deep:#101B0D;
+    --panel:#F7F4EA;
+    --amber:#C9A227;
+    --amber-deep:#A9841A;
+    --coral:#C1694A;
+    --mint:#7CB342;
+    --ink:#16220F;
+    --ink-soft:#5A6350;
+    --line:#E3DFC9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background-color:var(--navy);
+    background-image:
+      radial-gradient(ellipse at 12% 8%, rgba(201,162,39,0.10), transparent 40%),
+      radial-gradient(ellipse at 90% 15%, rgba(124,179,66,0.12), transparent 45%),
+      radial-gradient(ellipse at 85% 95%, rgba(124,179,66,0.10), transparent 50%),
+      linear-gradient(165deg, #101B0D 0%, #1D2B17 35%, #33472A 68%, #4C633A 100%);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:28px 16px 60px;
+  }
+  .display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  .app{width:100%;max-width:560px;}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px;color:#F7F4EC;}
+  .brand .bolt{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--amber),var(--amber-deep));
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:700;color:var(--navy-deep);
+    box-shadow:0 6px 16px rgba(201,162,39,0.35);
+  }
+  .brand h1{font-size:20px;margin:0;letter-spacing:0.3px;}
+  .brand span.tag{display:block;font-size:11.5px;color:#9FB0C2;font-weight:500;letter-spacing:0.4px;}
+
+  .card{
+    background:var(--panel);border-radius:20px;padding:26px 24px;
+    box-shadow:0 24px 60px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.06);
+  }
+
+  /* ===== LAYAR MULAI ===== */
+  .rules{background:#FFFFFF;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:20px;}
+  .rules h2{font-size:13px;text-transform:uppercase;letter-spacing:0.6px;color:var(--ink-soft);margin:0 0 10px;font-weight:600;}
+  .rules ul{margin:0;padding-left:18px;color:var(--ink);font-size:14px;line-height:1.65;}
+  .rules li strong{color:var(--amber-deep);}
+
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;}
+  .field input[type="text"]{
+    width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);
+    font-size:16px;font-family:inherit;background:#fff;color:var(--ink);
+  }
+  .field input[type="text"]:focus{outline:none;border-color:var(--amber);}
+  .field select{
+    width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);
+    font-size:16px;font-family:inherit;background:#fff;color:var(--ink);appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235B6B7C' stroke-width='2.5'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat:no-repeat;background-position:right 14px center;
+  }
+  .field select:focus{outline:none;border-color:var(--amber);}
+  .field select:disabled{color:#B8AF98;}
+
+  .level-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .level-btn{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    padding:16px 8px;border-radius:14px;border:1.5px solid var(--line);background:#fff;
+    cursor:pointer;transition:transform .12s ease, border-color .15s ease, box-shadow .15s ease;
+    text-align:center;
+  }
+  .level-btn .expr{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:17px;color:var(--ink);}
+  .level-btn .lbl{font-size:11.5px;color:var(--ink-soft);font-weight:600;}
+  .level-btn:hover{transform:translateY(-2px);}
+  .level-btn.active{
+    border-color:var(--amber-deep);background:#FFF6E5;
+    box-shadow:0 6px 16px rgba(201,162,39,0.25);
+  }
+  .level-btn.active .expr{color:var(--amber-deep);}
+  .level-btn.wide{grid-column:1 / -1;flex-direction:row;gap:10px;padding:14px 12px;}
+  .level-btn.wide .expr{font-size:16px;}
+
+  .btn{
+    display:block;width:100%;padding:15px;margin-top:18px;border:none;border-radius:12px;
+    font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.3px;
+    cursor:pointer;color:var(--navy-deep);
+    background:linear-gradient(135deg,var(--amber),var(--amber-deep));
+    box-shadow:0 10px 22px rgba(201,162,39,0.35);
+    transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 28px rgba(201,162,39,0.42);}
+  .btn:disabled{opacity:0.45;cursor:not-allowed;box-shadow:none;}
+  .btn.secondary{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;}
+
+  .load-status{font-size:12.5px;color:var(--ink-soft);text-align:center;margin-top:10px;min-height:16px;}
+
+  /* ===== LAYAR SOAL ===== */
+  #screen-quiz .card{padding:22px 22px 26px;}
+  .quiz-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;}
+  .peserta-nama{font-size:13px;color:var(--ink-soft);font-weight:600;}
+  .peserta-nama span{color:var(--ink);}
+  .progress-text{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+
+  .timer-badge{
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:22px;
+    background:var(--navy-deep);color:var(--mint);
+    padding:8px 14px;border-radius:10px;letter-spacing:1px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .timer-badge.warning{color:var(--coral);animation:pulseWarn 1s infinite;}
+  @keyframes pulseWarn{0%,100%{opacity:1;}50%{opacity:0.55;}}
+
+  .progress-bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:22px;}
+  .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--mint));width:0%;transition:width .3s ease;}
+
+  .question-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px 20px;text-align:center;margin-bottom:18px;}
+  .question-eyebrow{font-size:12px;font-weight:600;letter-spacing:0.5px;color:var(--ink-soft);text-transform:uppercase;margin-bottom:10px;}
+  .question-expr{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:34px;
+    color:var(--ink);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  }
+  .question-expr .op{color:var(--amber-deep);}
+  .question-expr .neg{color:var(--coral);}
+  .answer-box{
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:34px;
+    min-width:80px;padding:4px 10px;border-bottom:3px solid var(--amber);color:var(--navy);
+  }
+  .answer-box.empty{color:#C9C2AC;}
+
+  .feedback{text-align:center;font-weight:600;font-size:14px;min-height:20px;margin-bottom:10px;}
+  .feedback.correct{color:var(--mint);}
+  .feedback.incorrect{color:var(--coral);}
+
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px;}
+  .key{
+    padding:16px 0;border-radius:12px;background:#fff;border:1.5px solid var(--line);
+    font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;color:var(--ink);cursor:pointer;
+    transition:transform .08s ease, background .15s ease;
+  }
+  .key:active{transform:scale(0.94);background:#F0ECDF;}
+  .key.func{color:var(--ink-soft);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;}
+  .key.neg{color:var(--coral);font-family:'JetBrains Mono',monospace;font-size:20px;}
+  .key.submit{
+    grid-column:span 3;background:linear-gradient(135deg,var(--amber),var(--amber-deep));
+    color:var(--navy-deep);font-family:'Space Grotesk',sans-serif;font-size:16px;
+    box-shadow:0 8px 18px rgba(201,162,39,0.3);
+  }
+
+  /* ===== LAYAR HASIL ===== */
+  .score-board{text-align:center;background:var(--navy-deep);border-radius:16px;padding:26px 20px 22px;color:#fff;margin-bottom:20px;}
+  .score-board .label{font-size:12px;letter-spacing:0.6px;text-transform:uppercase;color:#9FB0C2;font-weight:600;}
+  .score-board .score-num{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:56px;color:var(--amber);line-height:1.1;margin:6px 0 2px;}
+  .score-board .score-num sub{font-size:22px;color:#9FB0C2;font-family:'Inter',sans-serif;}
+  .score-board .meta{font-size:13px;color:#C9D3DC;margin-top:6px;}
+  .score-board .meta strong{color:#fff;}
+
+  #simpan-status{font-size:12.5px;color:var(--ink-soft);text-align:center;margin-bottom:6px;}
+
+  .review-title{font-size:13px;text-transform:uppercase;letter-spacing:0.6px;color:var(--ink-soft);font-weight:700;margin:22px 0 10px;}
+  .review-item{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:#fff;border:1px solid var(--line);border-left:4px solid var(--mint);
+    border-radius:10px;padding:11px 14px;margin-bottom:8px;font-family:'JetBrains Mono',monospace;font-size:14.5px;
+  }
+  .review-item.salah{border-left-color:var(--coral);}
+  .review-item .expr{color:var(--ink);font-weight:700;}
+  .review-item .ans{font-size:13px;color:var(--ink-soft);text-align:right;}
+  .review-item.salah .ans .siswa{color:var(--coral);text-decoration:line-through;text-decoration-color:rgba(193,105,74,0.5);}
+  .review-item .ans .benar{color:var(--mint);font-weight:700;}
+  .review-badge{
+    font-family:'Inter',sans-serif;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;
+    background:rgba(124,179,66,0.14);color:#4F7A2E;flex-shrink:0;
+  }
+  .review-item.salah .review-badge{background:rgba(193,105,74,0.14);color:#9C4C33;}
+
+  @media (max-width:420px){
+    .question-expr{font-size:27px;}
+    .score-board .score-num{font-size:44px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brand">
+    <div class="bolt">⚡</div>
+    <div>
+      <h1 class="display">Divide Blitz</h1>
+      <span class="tag">Game Hitung Cepat Pembagian</span>
+    </div>
+  </div>
+
+  <!-- ===================== LAYAR 1: MULAI ===================== -->
+  <div id="screen-start" class="card">
+    <div class="rules">
+      <h2>Petunjuk Pengerjaan</h2>
+      <ul>
+        <li>Jika baru pertama kali membuka aplikasi, klik menu "Daftar" yang ada di bagian bawah, isi nama dan sekolah pada form yang muncul lalu kirim.</li>
+        <li>Selanjutnya pilih tipe, pilih sekolah dan nama, kemudian tekan "Mulai".</li>
+        <li>Soal <strong>tidak dibatasi jumlahnya</strong> — jawab terus selama waktu masih ada.</li>
+        <li>Waktu pengerjaan <strong id="info-waktu">2,5 menit</strong>. Timer berjalan sejak game dimulai.</li>
+        <li>Skor akhir = jumlah soal yang kamu jawab benar. Semakin cepat &amp; tepat, semakin tinggi skormu.</li>
+        <li>Ketik jawaban lewat keypad angka (ada tombol <strong>±</strong> untuk bilangan negatif), lalu tekan <strong>Jawab</strong> atau Enter.</li>
+      </ul>
+    </div>
+
+    <div class="field">
+      <label style="text-align:center;">Pilih Pembagian</label>
+      <div class="level-grid" id="level-grid">
+        <div class="level-btn active" data-level="1">
+          <span class="expr">(+) &divide; (+)</span>
+          <span class="lbl">Positif &divide; Positif</span>
+        </div>
+        <div class="level-btn" data-level="2">
+          <span class="expr">(+) &divide; (&minus;)</span>
+          <span class="lbl">Positif &divide; Negatif</span>
+        </div>
+        <div class="level-btn" data-level="3">
+          <span class="expr">(&minus;) &divide; (+)</span>
+          <span class="lbl">Negatif &divide; Positif</span>
+        </div>
+        <div class="level-btn" data-level="4">
+          <span class="expr">(&minus;) &divide; (&minus;)</span>
+          <span class="lbl">Negatif &divide; Negatif</span>
+        </div>
+        <div class="level-btn wide" data-level="5">
+          <span class="expr">(&plusmn;) &divide; (&plusmn;)</span>
+          <span class="lbl">Campuran &middot; Gabungan Semua Jenis</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="peserta-pilih">
+      <div class="field">
+        <label for="sekolah-select">Sekolah</label>
+        <select id="sekolah-select"><option value="">Memuat data dari Sheet...</option></select>
+      </div>
+      <div class="field">
+        <label for="nama-select">Nama</label>
+        <select id="nama-select"><option value="">Memuat data dari Sheet...</option></select>
+      </div>
+    </div>
+
+    <div id="peserta-manual" style="display:none;">
+      <div class="field">
+        <label for="sekolah-siswa">Nama sekolah</label>
+        <input type="text" id="sekolah-siswa" placeholder="Contoh: SMP Negeri 1" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="nama-siswa">Tuliskan namamu</label>
+        <input type="text" id="nama-siswa" placeholder="Contoh: Andi Saputra" autocomplete="off">
+      </div>
+    </div>
+
+    <button id="btn-mulai" class="btn" disabled>Mulai Game</button>
+    <a id="link-tambah-peserta" href="#" target="_blank" rel="noopener"
+       class="btn secondary" style="display:block;text-align:center;margin-top:10px;
+              text-decoration:none;box-sizing:border-box;">Daftar</a>
+    <div class="load-status" id="load-status"></div>
+  </div>
+
+  <!-- ===================== LAYAR 2: SOAL ===================== -->
+  <div id="screen-quiz" class="card" style="display:none;">
+    <div class="quiz-top">
+      <div>
+        <div class="peserta-nama">Peserta: <span id="nama-tampil"></span> <span id="sekolah-tampil"></span></div>
+        <div class="progress-text">Soal ke-<span id="soal-ke">1</span> &middot; Skor: <span id="skor-live">0</span> &middot; <span id="level-tampil"></span></div>
+      </div>
+      <div class="timer-badge mono" id="timer-box">⏱ <span id="timer-display">04:00</span></div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-bar-fill" id="progress-fill"></div></div>
+
+    <div class="question-panel">
+      <div class="question-eyebrow">Berapa hasilnya?</div>
+      <div class="question-expr">
+        <span id="num1">56</span><span class="op">&divide;</span><span id="num2">8</span><span class="op">=</span>
+        <span class="answer-box empty" id="jawaban-tampil">?</span>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback-text"></div>
+
+    <div class="keypad" id="keypad">
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key" data-k="7">7</button>
+      <button class="key" data-k="8">8</button>
+      <button class="key" data-k="9">9</button>
+      <button class="key neg" data-k="neg">±</button>
+      <button class="key" data-k="0">0</button>
+      <button class="key func" data-k="back">⌫</button>
+      <button class="key" data-k="koma">,</button>
+      <button class="key" data-k="titik">.</button>
+      <button class="key func" data-k="clear">Hapus</button>
+      <button class="key submit" id="btn-jawab">Jawab</button>
+    </div>
+  </div>
+
+  <!-- ===================== LAYAR 3: HASIL ===================== -->
+  <div id="screen-result" class="card" style="display:none;">
+    <div class="score-board">
+      <div class="label">Hasil Game — <span id="hasil-nama"></span></div>
+      <div class="score-num"><span id="hasil-nilai">0</span><sub>soal benar</sub></div>
+      <div class="meta" id="hasil-detail"></div>
+      <div class="meta" id="hasil-waktu"></div>
+    </div>
+    <div id="simpan-status"></div>
+
+    <div class="review-title">Pembahasan Soal</div>
+    <div id="pembahasan-container"></div>
+
+    <button id="btn-ulangi" class="btn secondary">Ulangi Game</button>
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+  // ===================== KONFIGURASI =====================
+  const WAKTU_TOTAL = 150; // detik (2,5 menit) — satu-satunya batas game, jumlah soal tidak dibatasi
+  const FAKTOR_MIN = 2;     // dipakai jika Google Sheet belum diisi/tidak terjangkau (cadangan)
+  const FAKTOR_MAX = 12;
+
+  // Format detik menjadi teks "X menit" atau "X,Y menit" (koma, gaya Indonesia).
+  function formatMenit(detik){
+    const menit = detik / 60;
+    const dibulatkan = Math.round(menit * 10) / 10;
+    const teks = Number.isInteger(dibulatkan) ? dibulatkan.toString() : dibulatkan.toFixed(1).replace('.', ',');
+    return teks + ' menit';
+  }
+
+  // Tempel URL Web App Google Apps Script di sini. Soal diambil dari 2 kolom
+  // angka pada sheet sesuai level yang dipilih siswa (lihat catatan setup di bawah kode).
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwK8l2n7NcbXXQ9y_exNZzzy7L9ItbyXPxYZ96uuPtW2-sAmuJfoNj72qj8lGJ3tiEGgQ/exec';
+  const FORM_TAMBAH_PESERTA_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdn_m2sttQrK2p1UdmpNUqx6cVBCCpB5OBEa77ybC56HbjqZA/viewform?usp=sharing&ouid=114687459348234678876';
+  if (FORM_TAMBAH_PESERTA_URL && FORM_TAMBAH_PESERTA_URL !== 'TEMPEL_LINK_GOOGLE_FORM_DI_SINI') {
+    document.getElementById('link-tambah-peserta').href = FORM_TAMBAH_PESERTA_URL;
+  } else {
+    document.getElementById('link-tambah-peserta').style.display = 'none';
+  }
+
+  // Nama tab/sheet sumber soal untuk tiap level (2 kolom: Angka 1, Angka 2).
+  const LEVELS = {
+    1: { label: 'Level 1 · Positif ÷ Positif', sheet: 'Level1' },
+    2: { label: 'Level 2 · Positif ÷ Negatif', sheet: 'Level2' },
+    3: { label: 'Level 3 · Negatif ÷ Positif', sheet: 'Level3' },
+    4: { label: 'Level 4 · Negatif ÷ Negatif', sheet: 'Level4' },
+    5: { label: 'Level 5 · Campuran', sheet: 'Level5' }
+  };
+
+  document.getElementById('info-waktu').textContent = formatMenit(WAKTU_TOTAL);
+
+  // Nama tab/sheet berisi daftar peserta (kolom: Nama, Sekolah).
+  const SHEET_PESERTA = 'Peserta';
+
+  let levelDipilih = 1;
+  let poolSoal = null;      // array {a,b} dari Sheet, atau null jika pakai generator cadangan
+  let poolIndex = 0;
+  let soalSekarang = null;  // soal yang sedang ditampilkan {a,b,jawaban}
+  let modePesertaManual = false;
+  let namaSiswa = '';
+  let sekolahSiswa = '';
+  let indexSekarang = 0;    // penghitung urutan soal ke-n (tidak dibatasi)
+  let jawabanSiswa = [];
+  let inputSekarang = '';
+  let sisaWaktu = WAKTU_TOTAL;
+  let timerInterval = null;
+  let sudahSelesai = false;
+  let sedangMemeriksa = false;
+
+  // ===================== DAFTAR PESERTA DARI SHEET =====================
+  function tampilkanModeManual(pesan){
+    modePesertaManual = true;
+    document.getElementById('peserta-pilih').style.display = 'none';
+    document.getElementById('peserta-manual').style.display = '';
+    if (pesan) document.getElementById('load-status').textContent = pesan;
+    cekTombolMulai();
+  }
+
+  function isiSelect(selectEl, daftar){
+    selectEl.innerHTML = '<option value="">-- pilih --</option>' +
+      daftar.map(v => `<option value="${v.replace(/"/g,'&quot;')}">${v}</option>`).join('');
+  }
+
+  function muatDaftarPeserta(){
+    if (!WEB_APP_URL || WEB_APP_URL.indexOf('TEMPEL_URL') !== -1) {
+      tampilkanModeManual('');
+      return;
+    }
+    const callbackName = 'kilatKaliPeserta_' + Date.now();
+    const script = document.createElement('script');
+    let selesai = false;
+    let timeoutId = null;
+
+    function bersihkan(){
+      if (timeoutId) clearTimeout(timeoutId);
+      delete window[callbackName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[callbackName] = function(data){
+      if (selesai) return;
+      selesai = true;
+      bersihkan();
+      if (!Array.isArray(data) || data.length === 0) {
+        tampilkanModeManual('');
+        return;
+      }
+      const namaUnik = [...new Set(data.map(p => (p.nama || p[0] || '').toString().trim()).filter(Boolean))].sort();
+      const sekolahUnik = [...new Set(data.map(p => (p.sekolah || p[1] || '').toString().trim()).filter(Boolean))].sort();
+      isiSelect(document.getElementById('nama-select'), namaUnik);
+      isiSelect(document.getElementById('sekolah-select'), sekolahUnik);
+      cekTombolMulai();
+    };
+
+    timeoutId = setTimeout(() => {
+      if (selesai) return;
+      selesai = true;
+      bersihkan();
+      tampilkanModeManual('⚠️ Gagal memuat daftar peserta dari Sheet, isi nama & sekolah manual.');
+    }, 8000);
+
+    const url = new URL(WEB_APP_URL);
+    url.searchParams.set('action', 'getPeserta');
+    url.searchParams.set('callback', callbackName);
+    script.src = url.toString();
+    script.onerror = function(){
+      if (selesai) return;
+      selesai = true;
+      bersihkan();
+      tampilkanModeManual('⚠️ Gagal memuat daftar peserta dari Sheet, isi nama & sekolah manual.');
+    };
+    document.body.appendChild(script);
+  }
+
+  function cekTombolMulai(){
+    let siap;
+    if (modePesertaManual) {
+      siap = document.getElementById('nama-siswa').value.trim() !== '' &&
+             document.getElementById('sekolah-siswa').value.trim() !== '';
+    } else {
+      siap = document.getElementById('nama-select').value !== '' &&
+             document.getElementById('sekolah-select').value !== '';
+    }
+    document.getElementById('btn-mulai').disabled = !siap;
+  }
+
+  document.getElementById('nama-select').addEventListener('change', cekTombolMulai);
+  document.getElementById('sekolah-select').addEventListener('change', cekTombolMulai);
+  document.getElementById('nama-siswa').addEventListener('input', cekTombolMulai);
+  document.getElementById('sekolah-siswa').addEventListener('input', cekTombolMulai);
+
+  muatDaftarPeserta();
+
+  // ===================== PILIH LEVEL =====================
+  document.getElementById('level-grid').addEventListener('click', function(e){
+    const btn = e.target.closest('.level-btn');
+    if (!btn) return;
+    document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    levelDipilih = parseInt(btn.dataset.level, 10);
+  });
+
+  // ===================== AMBIL SOAL DARI GOOGLE SHEET (JSONP) =====================
+  function ambilSoalSatuLevelDariSheet(level, onDone){
+    if (!WEB_APP_URL || WEB_APP_URL.indexOf('TEMPEL_URL') !== -1) {
+      onDone(null); // belum dikonfigurasi -> pakai cadangan acak
+      return;
+    }
+    const statusEl = document.getElementById('load-status');
+    statusEl.textContent = 'Mengambil soal dari Google Sheet...';
+
+    const callbackName = 'kilatKaliCallback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const script = document.createElement('script');
+    let selesai = false;
+    let timeoutId = null;
+
+    function bersihkan(){
+      if (timeoutId) clearTimeout(timeoutId);
+      delete window[callbackName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[callbackName] = function(data){
+      if (selesai) return;
+      selesai = true;
+      bersihkan();
+      onDone(Array.isArray(data) ? data : null);
+    };
+
+    timeoutId = setTimeout(() => {
+      if (selesai) return;
+      selesai = true;
+      bersihkan();
+      onDone(null);
+    }, 8000);
+
+    const url = new URL(WEB_APP_URL);
+    url.searchParams.set('action', 'getSoal');
+    url.searchParams.set('level', level);
+    url.searchParams.set('callback', callbackName);
+    script.src = url.toString();
+    script.onerror = function(){
+      if (selesai) return;
+      selesai = true;
+      bersihkan();
+      onDone(null);
+    };
+    document.body.appendChild(script);
+  }
+
+  // Semua level (termasuk 5/Campuran) diambil langsung dari sheet levelnya masing-masing.
+  function ambilSoalDariSheet(level, onDone){
+    const statusEl = document.getElementById('load-status');
+    ambilSoalSatuLevelDariSheet(level, function(data){
+      statusEl.textContent = data ? '' : (WEB_APP_URL.indexOf('TEMPEL_URL') !== -1 ? '' : '⚠️ Gagal mengambil soal dari Sheet, memakai soal cadangan.');
+      onDone(data);
+    });
+  }
+
+  // ===================== SUSUN BANK SOAL =====================
+  function acakUrutan(arr){
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Cadangan: bangkitkan satu soal pembagian bersih (hasil bulat) sesuai tanda level,
+  // dipakai jika Sheet belum dikonfigurasi/kosong atau gagal diakses. Dipanggil berulang
+  // selama waktu masih ada. Level 5 (Campuran) memilih acak salah satu dari 4 kombinasi
+  // tanda tiap kali dipanggil.
+  function buatSatuSoalCadangan(level){
+    const levelEfektif = level === 5 ? (Math.floor(Math.random() * 4) + 1) : level;
+    const pembagiMag = Math.floor(Math.random() * (FAKTOR_MAX - FAKTOR_MIN + 1)) + FAKTOR_MIN;
+    const hasilBagiMag = Math.floor(Math.random() * (FAKTOR_MAX - FAKTOR_MIN + 1)) + FAKTOR_MIN;
+    let b = pembagiMag;               // pembagi
+    let a = pembagiMag * hasilBagiMag; // yang dibagi, dibuat habis dibagi
+    if (levelEfektif === 2) b = -b;
+    else if (levelEfektif === 3) a = -a;
+    else if (levelEfektif === 4) { a = -a; b = -b; }
+    // Hindari soal persis sama dengan soal sebelumnya.
+    if (soalSekarang && soalSekarang.a === a && soalSekarang.b === b) {
+      return buatSatuSoalCadangan(level);
+    }
+    return { a, b, jawaban: a / b };
+  }
+
+  function siapkanPoolDariData(dataMentah){
+    const pasanganValid = dataMentah.filter(p =>
+      Array.isArray(p) && p.length >= 2 && !isNaN(parseFloat(p[0])) && !isNaN(parseFloat(p[1])) && parseFloat(p[1]) !== 0
+    ).map(p => ({ a: parseFloat(p[0]), b: parseFloat(p[1]) }));
+    return acakUrutan(pasanganValid);
+  }
+
+  // Ambil soal berikutnya: dari pool Sheet (berputar & diacak ulang tiap habis satu putaran),
+  // atau dari generator cadangan jika pool tidak tersedia.
+  function soalBerikutnya(){
+    if (poolSoal && poolSoal.length > 0) {
+      if (poolIndex >= poolSoal.length) {
+        poolSoal = acakUrutan(poolSoal);
+        poolIndex = 0;
+      }
+      const p = poolSoal[poolIndex++];
+      return { a: p.a, b: p.b, jawaban: p.a / p.b };
+    }
+    return buatSatuSoalCadangan(levelDipilih);
+  }
+
+  function formatDetik(total){
+    const m = Math.floor(total/60).toString().padStart(2,'0');
+    const s = Math.floor(total%60).toString().padStart(2,'0');
+    return `${m}:${s}`;
+  }
+
+  function formatAngka(n){
+    return n < 0 ? `<span class="neg">(&minus;${Math.abs(n)})</span>` : n;
+  }
+
+  // ===================== SUARA =====================
+  let audioCtx = null;
+  function dapatkanAudioCtx(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function mainkanNada(frekuensi, durasiMs, tipe, volume){
+    const ctx = dapatkanAudioCtx();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = tipe || 'sine';
+    osc.frequency.value = frekuensi;
+    const sekarang = ctx.currentTime;
+    gain.gain.setValueAtTime(volume || 0.15, sekarang);
+    gain.gain.exponentialRampToValueAtTime(0.0001, sekarang + durasiMs / 1000);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(sekarang);
+    osc.stop(sekarang + durasiMs / 1000);
+  }
+
+  function suaraBenar(){
+    mainkanNada(660, 90, 'sine', 0.18);
+    setTimeout(() => mainkanNada(880, 150, 'sine', 0.18), 90);
+  }
+
+  function suaraSalah(){
+    mainkanNada(220, 230, 'sawtooth', 0.14);
+  }
+
+  function suaraWaktuHampirHabis(){
+    mainkanNada(900, 110, 'square', 0.12);
+  }
+
+  // ===================== TIMER =====================
+  function mulaiTimer(){
+    updateTimerTampilan();
+    timerInterval = setInterval(() => {
+      sisaWaktu--;
+      updateTimerTampilan();
+      if (sisaWaktu <= 0) {
+        clearInterval(timerInterval);
+        selesaiGame(true);
+      }
+    }, 1000);
+  }
+
+  const AMBANG_PERINGATAN = 30; // detik — mulai peringatan visual & suara
+
+  function updateTimerTampilan(){
+    const sisa = Math.max(sisaWaktu, 0);
+    document.getElementById('timer-display').textContent = formatDetik(sisa);
+    const timerBox = document.getElementById('timer-box');
+    if (sisaWaktu <= AMBANG_PERINGATAN) {
+      timerBox.classList.add('warning');
+      if (sisa > 0 && (sisa % 10 === 0 || sisa <= 10)) {
+        suaraWaktuHampirHabis();
+      }
+    }
+    const persenBerlalu = Math.min(100, ((WAKTU_TOTAL - sisa) / WAKTU_TOTAL) * 100);
+    document.getElementById('progress-fill').style.width = persenBerlalu + '%';
+  }
+
+  // ===================== TAMPILKAN SOAL =====================
+  function tampilkanSoal(){
+    soalSekarang = soalBerikutnya();
+    document.getElementById('num1').innerHTML = formatAngka(soalSekarang.a);
+    document.getElementById('num2').innerHTML = formatAngka(soalSekarang.b);
+    document.getElementById('soal-ke').textContent = indexSekarang + 1;
+    document.getElementById('skor-live').textContent = jawabanSiswa.filter(j => j.benar).length;
+    inputSekarang = '';
+    renderJawabanTampil();
+    setFeedback('', '');
+  }
+
+  function renderJawabanTampil(){
+    const el = document.getElementById('jawaban-tampil');
+    if (inputSekarang === '' || inputSekarang === '-') {
+      el.textContent = inputSekarang === '-' ? '-' : '?';
+      el.classList.toggle('empty', inputSekarang === '');
+    } else {
+      el.textContent = inputSekarang;
+      el.classList.remove('empty');
+    }
+  }
+
+  function setFeedback(text, kelas){
+    const el = document.getElementById('feedback-text');
+    el.textContent = text;
+    el.className = 'feedback' + (kelas ? ' ' + kelas : '');
+  }
+
+  // ===================== KEYPAD =====================
+  document.getElementById('keypad').addEventListener('click', function(e){
+    const btn = e.target.closest('.key');
+    if (!btn || sedangMemeriksa) return;
+    const k = btn.dataset.k;
+    if (k === 'back') {
+      inputSekarang = inputSekarang.slice(0, -1);
+      renderJawabanTampil();
+    } else if (k === 'clear') {
+      inputSekarang = '';
+      renderJawabanTampil();
+    } else if (k === 'neg') {
+      inputSekarang = inputSekarang.startsWith('-') ? inputSekarang.slice(1) : '-' + inputSekarang;
+      renderJawabanTampil();
+    } else if (k === 'titik' || k === 'koma') {
+      tambahkanDesimal();
+    } else if (k >= '0' && k <= '9') {
+      if (hitungDigit(inputSekarang) < 6) {
+        inputSekarang += k;
+        renderJawabanTampil();
+      }
+    }
+  });
+
+  function hitungDigit(str){
+    return str.replace(/[^0-9]/g, '').length;
+  }
+
+  function tambahkanDesimal(){
+    if (inputSekarang.indexOf('.') !== -1) return;
+    if (inputSekarang === '' || inputSekarang === '-') {
+      inputSekarang += '0.';
+    } else {
+      inputSekarang += '.';
+    }
+    renderJawabanTampil();
+  }
+
+  document.getElementById('btn-jawab').addEventListener('click', prosesJawaban);
+
+  document.addEventListener('keydown', function(e){
+    if (document.getElementById('screen-quiz').style.display === 'none') return;
+    if (sedangMemeriksa) return;
+    if (e.key >= '0' && e.key <= '9') {
+      if (hitungDigit(inputSekarang) < 6) { inputSekarang += e.key; renderJawabanTampil(); }
+    } else if (e.key === '-') {
+      inputSekarang = inputSekarang.startsWith('-') ? inputSekarang.slice(1) : '-' + inputSekarang;
+      renderJawabanTampil();
+    } else if (e.key === '.' || e.key === ',') {
+      tambahkanDesimal();
+    } else if (e.key === 'Backspace') {
+      inputSekarang = inputSekarang.slice(0, -1); renderJawabanTampil();
+    } else if (e.key === 'Delete') {
+      inputSekarang = ''; renderJawabanTampil();
+    } else if (e.key === 'Enter') {
+      prosesJawaban();
+    }
+  });
+
+  function prosesJawaban(){
+    if (sedangMemeriksa) return;
+    if (inputSekarang === '' || inputSekarang === '-' || inputSekarang === '.' ||
+        inputSekarang === '-.' || inputSekarang.endsWith('.')) {
+      setFeedback('Masukkan jawabanmu dulu!', 'incorrect');
+      return;
+    }
+    sedangMemeriksa = true;
+    const q = soalSekarang;
+    const nilaiSiswa = parseFloat(inputSekarang);
+    const benar = Math.abs(nilaiSiswa - q.jawaban) < 0.0001;
+
+    jawabanSiswa.push({ a: q.a, b: q.b, jawaban: q.jawaban, jawabanSiswa: nilaiSiswa, benar });
+
+    if (benar) {
+      suaraBenar();
+      setFeedback('Benar! ✓', 'correct');
+    } else {
+      suaraSalah();
+      setFeedback(`Kurang tepat. Jawaban: ${q.jawaban}`, 'incorrect');
+    }
+
+    setTimeout(() => {
+      sedangMemeriksa = false;
+      if (sudahSelesai) return;
+      indexSekarang++;
+      tampilkanSoal();
+    }, benar ? 550 : 1000);
+  }
+
+  // ===================== SELESAI & PENILAIAN =====================
+  function selesaiGame(otomatis){
+    if (sudahSelesai) return;
+    sudahSelesai = true;
+    clearInterval(timerInterval);
+
+    const totalDijawab = jawabanSiswa.length;
+    const totalBenar = jawabanSiswa.filter(j => j.benar).length;
+    const akurasi = totalDijawab > 0 ? Math.round((totalBenar / totalDijawab) * 100) : 0;
+
+    document.getElementById('screen-quiz').style.display = 'none';
+    document.getElementById('screen-result').style.display = '';
+
+    document.getElementById('hasil-nama').textContent = `${namaSiswa} (${sekolahSiswa})`;
+    document.getElementById('hasil-nilai').textContent = totalBenar;
+    document.getElementById('hasil-detail').innerHTML =
+      `${LEVELS[levelDipilih].label} &middot; Total dijawab: <strong>${totalDijawab}</strong> soal &middot; Akurasi: <strong>${akurasi}%</strong>`;
+
+    document.getElementById('hasil-waktu').textContent =
+      `Waktu ${formatMenit(WAKTU_TOTAL)} telah habis — game diselesaikan otomatis.`;
+
+    kirimHasilKeSheet({
+      waktuKirim: new Date().toLocaleString('id-ID'),
+      nama: namaSiswa,
+      sekolah: sekolahSiswa,
+      level: LEVELS[levelDipilih].label,
+      skor: totalBenar,
+      totalDijawab: totalDijawab,
+      akurasi: akurasi + '%',
+      waktuPengerjaan: `${formatMenit(WAKTU_TOTAL)} (waktu habis)`
+    });
+
+    renderPembahasan();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function kirimHasilKeSheet(data){
+    const statusEl = document.getElementById('simpan-status');
+    if (!WEB_APP_URL || WEB_APP_URL.indexOf('TEMPEL_URL') !== -1) {
+      return;
+    }
+    statusEl.textContent = 'Menyimpan hasil ke Google Sheet...';
+    const params = new URLSearchParams();
+    params.append('action', 'simpanHasil');
+    Object.keys(data).forEach(k => params.append(k, data[k]));
+
+    fetch(WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    }).then(() => {
+      statusEl.textContent = '✅ Hasil telah dikirim ke Google Sheet.';
+    }).catch(() => {
+      statusEl.textContent = '⚠️ Gagal mengirim hasil ke Google Sheet. Periksa koneksi internet.';
+    });
+  }
+
+  function renderPembahasan(){
+    const container = document.getElementById('pembahasan-container');
+    let html = '';
+    jawabanSiswa.forEach((d, i) => {
+      const statusClass = d.benar ? '' : 'salah';
+      const statusLabel = d.benar ? 'Benar' : 'Salah';
+
+      html += `<div class="review-item ${statusClass}">
+        <div class="expr">${i+1}. ${d.a} &divide; ${d.b}</div>
+        <div class="ans">
+          <span class="siswa">${d.jawabanSiswa}</span>
+          ${d.benar ? '' : ` &rarr; <span class="benar">${d.jawaban}</span>`}
+        </div>
+        <span class="review-badge">${statusLabel}</span>
+      </div>`;
+    });
+    container.innerHTML = html || '<p style="text-align:center;color:var(--ink-soft);font-size:14px;">Belum ada soal yang sempat dijawab.</p>';
+  }
+
+  // ===================== EVENT LAYAR AWAL =====================
+  document.getElementById('btn-mulai').addEventListener('click', function(){
+    dapatkanAudioCtx();
+    if (modePesertaManual) {
+      namaSiswa = document.getElementById('nama-siswa').value.trim();
+      sekolahSiswa = document.getElementById('sekolah-siswa').value.trim();
+    } else {
+      namaSiswa = document.getElementById('nama-select').value;
+      sekolahSiswa = document.getElementById('sekolah-select').value;
+    }
+    if (!namaSiswa || !sekolahSiswa) return;
+
+    document.getElementById('btn-mulai').disabled = true;
+
+    ambilSoalDariSheet(levelDipilih, function(dataMentah){
+      poolSoal = (dataMentah && dataMentah.length > 0) ? siapkanPoolDariData(dataMentah) : null;
+      poolIndex = 0;
+      soalSekarang = null;
+
+      indexSekarang = 0;
+      jawabanSiswa = [];
+      sisaWaktu = WAKTU_TOTAL;
+      sudahSelesai = false;
+
+      document.getElementById('nama-tampil').textContent = namaSiswa;
+      document.getElementById('sekolah-tampil').textContent = '(' + sekolahSiswa + ')';
+      document.getElementById('level-tampil').textContent = LEVELS[levelDipilih].label;
+      document.getElementById('screen-start').style.display = 'none';
+      document.getElementById('screen-quiz').style.display = '';
+      tampilkanSoal();
+      mulaiTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  document.getElementById('btn-ulangi').addEventListener('click', function(){
+    window.location.reload();
+  });
+
+})();
+</script>
+</body>
+</html>
